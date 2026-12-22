@@ -1,6 +1,8 @@
 import {planningPage} from "./planning-order.js";
+import {readOrderSourceDates, resolveLaunchFinish} from "./launch-schedule.js";
+import {oneCClientFromEnv} from "./one-c-client.js";
 import {productionAnalytics} from "./analytics.js";
-import {isDateOnly,parseDateOnly,subtractWorkingDays} from "./working-days.js";
+import {isDateOnly,parseDateOnly} from "./working-days.js";
 import {remainingPlanInput} from "./remaining-plan.js";
 import {calculateOrderForecast,forecastOrderInclude,forecastOperationsInclude} from "./order-forecast-service.js";
 import {forecastAttention} from "./forecast-attention.js";
@@ -20,7 +22,7 @@ const routeInput = z.object({ name: z.string().trim().min(1).max(200), steps: z.
 })).min(1).max(100) });
 const launchInput = z.object({
   number: z.string().trim().min(1).max(80).optional(), orderId: z.string().uuid(), priority: z.enum(["LOW", "NORMAL", "HIGH", "CRITICAL"]).default("NORMAL"),
-  plannedStart: z.string().datetime().optional(), plannedFinish: z.string().datetime().optional(),
+  plannedStart: z.string().datetime().optional(), plannedFinish: z.string().datetime().nullable().optional(),
   items: z.array(z.object({ orderItemId: z.string().uuid(), routeId: z.string().uuid(), quantity: z.number().int().positive() })).min(1).max(200)
 });
 const routeInclude = { steps: { include: { workCenter: true, predecessors: true }, orderBy: { position: "asc" as const } } };
@@ -129,6 +131,13 @@ export function productionRouter(prisma: PrismaClient, hub: EventHub) {
     const page = z.coerce.number().int().min(1).default(1).parse(req.query.page);
     res.json(await prisma.productionLaunch.findMany({ include: launchInclude, orderBy: { createdAt: "desc" }, skip: (page - 1) * 30, take: 30 }));
   });
+  router.get("/planning/orders/:orderId/source-dates", plannerOnly, async (req, res) => {
+    const id = z.string().uuid().parse(req.params.orderId);
+    const order = await prisma.order.findFirst({ where: { id, archivedAt: null }, select: { externalSource: true, externalId: true, dueDate: true } });
+    if (!order) throw new ProductionError(404, "Заказ не найден");
+    if (order.externalSource !== "1C" || !order.externalId) return res.json({ start: null, finish: order.dueDate?.toISOString().slice(0, 10) ?? null });
+    res.json(await readOrderSourceDates(oneCClientFromEnv(), order.externalId));
+  });
   router.get("/planning/orders/:orderId/launches", plannerOnly, async (req, res) => {
     const orderId = z.string().uuid().parse(req.params.orderId);
     res.json(await prisma.productionLaunch.findMany({ where: { orderId, order: { archivedAt: null } }, include: launchInclude, orderBy: { createdAt: "desc" } }));
@@ -173,7 +182,7 @@ export function productionRouter(prisma: PrismaClient, hub: EventHub) {
       await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${input.orderId} FOR UPDATE`;
       const order = await tx.order.findFirst({ where: { id: input.orderId, archivedAt: null }, include: { items: { where: { archivedAt: null }, include: { launchItems: true, routes: { where: { active: true }, include: routeInclude } } } } });
       if (!order) throw new ProductionError(404, "Заказ не найден");
-      const plannedFinish = order.dueDate ? subtractWorkingDays(order.dueDate, 3) : null;
+      const plannedFinish = resolveLaunchFinish(input.plannedFinish, order.dueDate);
       if (input.plannedStart && plannedFinish && plannedFinish < new Date(input.plannedStart)) throw new ProductionError(400, "Плановое начало не может быть позже окончания производства");
       const launchNumber = `${order.productionOrderNumber}-${(await tx.productionLaunch.count({ where: { orderId: order.id } })) + 1}`;
       for (const requested of input.items) {
@@ -192,7 +201,7 @@ export function productionRouter(prisma: PrismaClient, hub: EventHub) {
         const operationByStep = new Map<string, string>();
         const savedPlan=remainingPlanInput.safeParse(item.remainingPlan);
         for (const step of route.steps) {
-          const operation = await tx.operation.create({ data: { launchItemId: launchItem.id, normHours:savedPlan.success&&savedPlan.data.routeId===route.id?(savedPlan.data.steps.find(s=>s.stepId===step.id)?.hoursPerUnit??0)*requested.quantity||null:null, hourlyRate:step.workCenter.hourlyRate, workCenterId: step.workCenterId, title: step.title || step.workCenter.name, quantity: requested.quantity, priority: input.priority, dueDate: input.plannedFinish ? new Date(input.plannedFinish) : order.dueDate, comment: item.comment,
+          const operation = await tx.operation.create({ data: { launchItemId: launchItem.id, normHours:savedPlan.success&&savedPlan.data.routeId===route.id?(savedPlan.data.steps.find(s=>s.stepId===step.id)?.hoursPerUnit??0)*requested.quantity||null:null, hourlyRate:step.workCenter.hourlyRate, workCenterId: step.workCenterId, title: step.title || step.workCenter.name, quantity: requested.quantity, priority: input.priority, dueDate: plannedFinish ?? order.dueDate, comment: item.comment,
             statusHistory: { create: { changedById: req.session!.sub, toStatus: "QUEUED" } } } });
           operationByStep.set(step.id, operation.id);
         }
