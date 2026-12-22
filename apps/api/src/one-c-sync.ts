@@ -1,3 +1,4 @@
+import {reclamationField,sampleText} from "./product-kind.js";
 import type { PrismaClient } from "@prisma/client";
 import { OneCClient } from "./one-c-client.js";
 import { businessDays, customerOrderNumberFromOneC, mapOneCOrganization, mapOneCStatus, selectChangedOrders } from "./one-c-mapping.js";
@@ -25,20 +26,31 @@ async function byRefs<T>(client:OneCClient, entity:string, field:string, ids:str
 
 export async function syncOneCOrders(prisma:PrismaClient, client:OneCClient, actorId:string) {
   const from=(process.env.ONE_C_SYNC_FROM||"2026-03-01").slice(0,10);
+  const [probe]=await client.list<Record<string,unknown>>("Document_ЗаказНаПроизводство",{$top:1,$filter:"DeletionMark eq false"});
+  const flag=reclamationField(probe??{});
+  const warning=flag?undefined:"В 1С не найдено поле «Рекламация». Проверьте имя флажка в OData.";
   const headers=await client.list<Header>("Document_ЗаказНаПроизводство",{
     $filter:`Date ge datetime'${from}T00:00:00' and СостояниеЗаказа_Key ne guid'${COMPLETED_STATE}' and DeletionMark eq false`,
-    $orderby:"Date desc",$select:"Ref_Key,DataVersion,Number,Date,СостояниеЗаказа_Key,ЗаказПокупателя_Key,Организация_Key,Комментарий,Старт,Финиш,Стоимость"
+    $orderby:"Date desc",$select:"Ref_Key,DataVersion,Number,Date,СостояниеЗаказа_Key,ЗаказПокупателя_Key,Организация_Key,Комментарий,Старт,Финиш,Стоимость"+(flag?","+flag:"")
   });
-  const known=await prisma.order.findMany({where:{externalSource:"1C"},select:{externalId:true,externalVersion:true,sourceCreatedAt:true,sourceStatus:true}});
+  const known=await prisma.order.findMany({where:{externalSource:"1C"},select:{externalId:true,externalVersion:true,sourceCreatedAt:true,sourceStatus:true,sourceReclamation:true,sourceSample:true}});
   const versions=new Map(known.flatMap(row=>row.externalId?[[row.externalId,row.sourceCreatedAt?row.externalVersion:null]]:[]));
   const changed=selectChangedOrders(headers,versions).slice(0,100);
   const knownById=new Map(known.map(row=>[row.externalId,row]));
-  const legacy=headers.filter(row=>versions.get(row.Ref_Key)===row.DataVersion &&
-    knownById.get(row.Ref_Key)?.sourceStatus===null);
+  function flags(row:Header){
+    const value=flag?Reflect.get(row,flag):undefined;
+    return {sourceReclamation:typeof value==="boolean"?value:undefined,sourceSample:sampleText(row.Комментарий)};
+  }
+  const legacy=headers.filter(row=>{
+    const existing=knownById.get(row.Ref_Key),next=flags(row);
+    return existing&&versions.get(row.Ref_Key)===row.DataVersion&&
+      (existing.sourceStatus===null||existing.sourceSample!==next.sourceSample||
+        (next.sourceReclamation!==undefined&&existing.sourceReclamation!==next.sourceReclamation));
+  });
   const metadata=[...changed,...legacy];
   if(!metadata.length){
     const files=await syncOneCAttachments(prisma,client,headers);
-    return {scanned:headers.length,created:0,updated:0,unchanged:headers.length,files};
+    return {warning,scanned:headers.length,created:0,updated:0,unchanged:headers.length,files};
   }
 
   const refs=changed.map(row=>row.Ref_Key);
@@ -63,7 +75,7 @@ export async function syncOneCOrders(prisma:PrismaClient, client:OneCClient, act
     const customer=customerMap.get(header.ЗаказПокупателя_Key);
     const sourceStatus=stateMap.get(header.СостояниеЗаказа_Key)?.trim()||"Не указан";
     return {
-      sourceStatus,
+      ...flags(header),sourceStatus,
       internalCustomerNumber:customer?.Number?.trim()||null,
       customerOrderNumber:customerOrderNumberFromOneC(customer??{},header.Комментарий),
       organization:mapOneCOrganization(orgMap.get(header.Организация_Key)||"",sourceStatus)
@@ -73,8 +85,8 @@ export async function syncOneCOrders(prisma:PrismaClient, client:OneCClient, act
   // Refresh previously imported headers without rewriting lines, launches or local workflow.
   for(const header of legacy){
     const result=await prisma.order.updateMany({
-      where:{externalSource:"1C",externalId:header.Ref_Key,externalVersion:header.DataVersion,sourceStatus:null},
-      data:details(header)
+      where:{externalSource:"1C",externalId:header.Ref_Key,externalVersion:header.DataVersion},
+      data:knownById.get(header.Ref_Key)?.sourceStatus===null?details(header):flags(header)
     });
     updated+=result.count;
   }
@@ -108,6 +120,6 @@ export async function syncOneCOrders(prisma:PrismaClient, client:OneCClient, act
     });
   }
   const files=await syncOneCAttachments(prisma,client,headers);
-  return {scanned:headers.length,created,updated,unchanged:headers.length-metadata.length,files};
+  return {warning,scanned:headers.length,created,updated,unchanged:headers.length-metadata.length,files};
 }
 

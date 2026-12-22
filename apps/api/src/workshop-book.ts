@@ -69,9 +69,9 @@ export function workshopBook(jobs:Job[],positions:Position[],day:string,manageme
   if(!management){
     const plan=sheet(book,"План цехов","План цехов   /   "+day,
       "Выберите участок в фильтре. В плане есть и задания, которые ещё ждут передачи.",
-      ["Участок","Запуск","Отгрузка","Организация","Заказ / ЗП","Изделие","Характеристика / материал","Кол-во","Статус / комментарий","Передать","Подпись","Дата готовности"],
+      ["Участок","Запуск","Отгрузка","Организация","Заказ / ЗП","Тип / изделие","Характеристика / материал","Кол-во","Статус / комментарий","Передать","Подпись","Дата готовности"],
       [16,11,11,15,14,24,22,9,21,15,11,13]);
-    for(const j of jobs)plan.row([j.center,date(j.start),date(j.ship),j.org,[j.buyer,j.production&&"ЗП "+j.production].filter(Boolean).join("\n"),j.product,
+    for(const j of jobs)plan.row([j.center,date(j.start),date(j.ship),j.org,[j.buyer,j.production&&"ЗП "+j.production].filter(Boolean).join("\n"),[j.kind,j.product].filter(Boolean).join("\n"),
       [j.material&&!j.spec.toLowerCase().includes(j.material.toLowerCase())?j.material:"",j.spec].filter(Boolean).join("\n"),j.qty,
       [...new Set([j.urgent?"СРОЧНО":"",j.state,j.note].filter(Boolean))].join("\n"),j.next,null,null],j.urgent,j.org==="ЭкоНитрид");
     plan.finish();
@@ -83,8 +83,8 @@ export function workshopBook(jobs:Job[],positions:Position[],day:string,manageme
     for(let i=2;book.worksheets.some(s=>s.name.toLowerCase()===name.toLowerCase());i++)name=base.slice(0,25)+" "+i;
     const table=sheet(book,name,center+"   /   "+day,
       rows.length+" заданий   ·   Срочных "+rows.filter(j=>j.urgent).length+"   ·   После выполнения укажите дату и поставьте подпись",
-      ["Запуск","Отгрузка","Заказ / ЗП","Изделие","Характеристика / материал","Кол-во","Статус / комментарий","Передать","Подпись","Дата готовности"],[11,11,17,26,23,9,24,16,12,13]);
-    for(const j of rows)table.row([date(j.start),date(j.ship),[j.buyer,j.production&&"ЗП "+j.production,j.org].filter(Boolean).join("\n"),j.product,
+      ["Запуск","Отгрузка","Заказ / ЗП","Тип / изделие","Характеристика / материал","Кол-во","Статус / комментарий","Передать","Подпись","Дата готовности"],[11,11,17,26,23,9,24,16,12,13]);
+    for(const j of rows)table.row([date(j.start),date(j.ship),[j.buyer,j.production&&"ЗП "+j.production,j.org].filter(Boolean).join("\n"),[j.kind,j.product].filter(Boolean).join("\n"),
       [...new Set([j.material&&!j.spec.toLowerCase().includes(j.material.toLowerCase())?j.material:"",j.spec].filter(Boolean))].join("\n"),j.qty,
       [...new Set([j.urgent?"СРОЧНО":"",j.state,j.note].filter(Boolean))].join("\n"),j.next,null,null],j.urgent,j.org==="ЭкоНитрид");
     table.finish();

@@ -108,6 +108,8 @@ model Order {
   lastSyncedAt DateTime?
   sourceCreatedAt DateTime?
   sourceStatus String?
+  sourceReclamation Boolean?
+  sourceSample Boolean?
   internalCustomerNumber String?
   customerOrderNumber String?
   customer String?

@@ -1,3 +1,4 @@
+import {productKind} from "./product-kind.js";
 import type {PrismaClient,Prisma} from "@prisma/client";
 import {workshopBook,type Job,type Position} from "./workshop-book.js";
 
@@ -22,8 +23,7 @@ export function planRows(batches:Batch[]){
     const {launch,orderItem:item}=batch,order=launch.order;
     const remaining=batch.operations.filter(o=>o.status!=="COMPLETED"&&o.status!=="CANCELLED");
     if(!remaining.length)continue;
-    const category=batch.route.sourceTemplate?.category?.trim().toLowerCase();
-    const kind=["Погонаж","Ручки","Индивидуальное изделие","Фабрики","Люкс","Проекты","Услуги","Образец","Рекламация"].find(k=>k.toLowerCase()===category)??"";
+    const kind=productKind(order,item,batch.route.sourceTemplate?.category);
     const common={
       start:localDay(launch.createdAt),ship:order.dueDate?.toISOString().slice(0,10)??"",
       buyer:order.customerOrderNumber??"",production:order.productionOrderNumber.replace(/^00ФР-0*(?=\d)/iu,""),

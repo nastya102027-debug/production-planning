@@ -13,7 +13,8 @@ export class OneCClient {
 
   async list<T>(entity: string, query: Record<string, string | number>): Promise<T[]> {
     const rows: T[] = [];
-    const pageSize = 200;
+    const limit=Number(query.$top)||Infinity;
+    const pageSize = Math.min(200,limit);
     for (let skip = 0; ; skip += pageSize) {
       const params = new URLSearchParams({ $format: "json" });
       for (const [key, value] of Object.entries(query)) params.set(key, String(value));
@@ -30,7 +31,7 @@ export class OneCClient {
       const body = await response.json() as ODataEnvelope<T>;
       const page = body.value ?? body.d?.results ?? [];
       rows.push(...page);
-      if (page.length < pageSize) break;
+      if (page.length < pageSize || rows.length>=limit) break;
     }
     return rows;
   }

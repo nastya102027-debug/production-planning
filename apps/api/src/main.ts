@@ -1,3 +1,4 @@
+import {productKind} from "./product-kind.js";
 import express, { type NextFunction, type Request, type Response } from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -151,7 +152,7 @@ const createOrderInput = z.object({
 
 function presentOrder(order: any) {
   const items = order.items.map((item: any) => ({
-    ...item,
+    ...item,productKind:productKind(order,item),
     unitPrice: Number(item.unitPrice),
     total: Number(item.unitPrice) * item.quantity,
     completedTotal: Number(item.unitPrice) * item.completedQuantity
