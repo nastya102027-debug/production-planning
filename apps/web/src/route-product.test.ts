@@ -14,3 +14,16 @@ it('round trips edits, unchecked sample location and legacy notes',()=>{
   }
   expect(decode('Текст [Параметры этапа]\nдругое').comment).toBe('Текст [Параметры этапа]\nдругое');
 });
+it.each([['НШ','Нержавейка'],['лш','Латунь'],['МШ','Медь']])('recognizes %s without assuming patina or method', (code,material)=>{
+  expect(product('Ручка 20х40 '+code)).toMatchObject({title:'Ручка',material,grinding:'Требуется',patina:''});
+});
+it('keeps explicit grade, method and optional patina',()=>{
+  expect(product('Профиль Нержа 430 НШ Коста')).toMatchObject({material:'Нержа 430',grinding:'Коста',patina:''});
+  expect(product('Ручка ЛШ ЛПТ ШЛПС')).toMatchObject({material:'Латунь',grinding:'ШЛПС',patina:'Тёмная'});
+  expect(product('КРОНШТЕЙН').grinding).toBe('');
+});
+it('reads prior parameters and writes grinding first',()=>{
+  const data=decode('Важно\n\n[Параметры этапа]\nПатина: Средняя\nШлифовка: Коста\nПо образцу: Да');
+  expect(data).toMatchObject({patina:'Средняя',grinding:'Коста',sample:true,comment:'Важно'});
+  expect(encode(data)).toContain('Шлифовка: Коста\nПатина: Средняя');
+});

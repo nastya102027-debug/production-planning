@@ -27,10 +27,10 @@ function Stage({id,data,selected}:NodeProps<StageNode>){
   <button className="graph-card-delete nodrag nopan" aria-label={`Удалить карточку ${data.centerName}`} title="Удалить карточку" onClick={event=>{event.stopPropagation();void deleteElements({nodes:[{id}]});}}>×</button><Handle type="target" position={Position.Left} aria-label="Вход этапа"/><div className="stage-body nowheel"><strong>{data.centerName}</strong>
   {data.title.trim()&&data.title.trim()!==data.centerName.trim()&&<b title={data.title}>{data.title}</b>}
   {data.dimensions&&<span>{data.dimensions}</span>}
-  {data.patina&&<span>Патина · {data.patina}</span>}
-  {data.grinding&&<span>Шлифовка · {data.grinding}</span>}
-  {(data.sample||data.location)&&<span>{data.sample?'По образцу':'Где образец'} · {data.location||'место не указано'}</span>}
   {data.material?.trim()&&<ol className="graph-material-list nowheel nodrag">{data.material.split("\n").map(v=>v.trim()).filter(Boolean).map((material,index)=><li key={index} title={material}>{material}</li>)}</ol>}
+  {data.grinding&&<span>Шлифовка · {data.grinding}</span>}
+  {data.patina&&<span>Патина · {data.patina}</span>}
+  {(data.sample||data.location)&&<span>{data.sample?'По образцу':'Где образец'} · {data.location||'место не указано'}</span>}
   {data.quantity!=null&&<span>Количество: {data.quantity}{data.unit?.trim()?` ${data.unit.trim()}`:''}</span>}
   {parts.length>0&&<span>Детали: {parts.reduce((sum,p)=>sum+p.quantity,0)} · {parts.length} наименований</span>}
   {data.comment?.trim()&&<span title={data.comment}>Комментарий: {data.comment}</span>}
@@ -94,8 +94,8 @@ export function RouteBuilder({item,centers,initial,onClose,onSaved,templateId,te
     }}>Дополнить из заказа</button>}<label>Участок<select aria-label="Участок блока" value={chosen.data.workCenterId} onChange={e=>patch({workCenterId:e.target.value,centerName:centers.find(c=>c.id===e.target.value)!.name})}>{!centers.some(c=>c.id===chosen.data.workCenterId)&&<option value={chosen.data.workCenterId}>{chosen.data.centerName} (неактивен)</option>}{centers.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label><label>Наименование<textarea rows={2} value={chosen.data.title} maxLength={500} onChange={e=>patch({title:e.target.value,manualTitle:true})}/></label><label>Размеры<input value={chosen.data.dimensions} onChange={e=>patch({dimensions:e.target.value})}/></label>
     <datalist id="route-metals">{materials.map(v=><option key={v} value={v}/>)}</datalist>
     <div className="graph-material-fields">{(chosen.data.material??'').split('\n').map((material,index,materials)=><div className="graph-material-field" key={index}><label>Материал {index+1}<input list="route-metals" aria-label={`Материал ${index+1}`} value={material} maxLength={Math.max(0,500-(chosen.data.material??'').length+material.length)} onChange={event=>patch({manualMaterial:true,material:materials.map((value,i)=>i===index?event.target.value:value).join('\n')})}/></label><button aria-label={`Удалить материал ${index+1}`} title="Удалить материал" onClick={()=>patch({manualMaterial:true,material:materials.filter((_,i)=>i!==index).join('\n')})}>×</button></div>)}<button disabled={(chosen.data.material??'').length>=499} onClick={()=>patch({manualMaterial:true,material:(chosen.data.material??'')+'\n'})}>Добавить материал</button></div><div className="stage-pair">
-    {(['patina','grinding'] as const).map(key=><label key={key}>{key==='patina'?'Патина':'Шлифовка'}
-      <input list={key} value={chosen.data[key]} placeholder="Выбрать" onChange={e=>patch({[key]:e.target.value})}/>
+    {(['grinding','patina'] as const).map(key=><label key={key}>{key==='patina'?'Патина':'Шлифовка'}
+      <input list={key} value={chosen.data[key]} placeholder={key==='patina'?'Без патины':'Выбрать'} onFocus={e=>{if(key==='grinding'&&chosen.data.grinding==='Требуется')e.target.select();}} onChange={e=>patch({[key]:e.target.value})}/>
       <datalist id={key}>{(key==='patina'?patinas:grinding).map(v=><option key={v} value={v}/>)}</datalist>
     </label>)}</div>
     <label className="stage-sample"><input type="checkbox" checked={chosen.data.sample} onChange={e=>patch({sample:e.target.checked})}/>По образцу</label>

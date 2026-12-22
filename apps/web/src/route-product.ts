@@ -1,4 +1,4 @@
-export const materials=['Латунь','Медь','Нержа 304','Нержа 430','Алюминий','Сталь'];
+export const materials=['Латунь','Медь','Нержа 304','Нержа 430','Нержавейка','Алюминий','Сталь'];
 export const grinding=['ШЛПС','Коста','Вибрационная'];
 export const patinas=['Средняя','Тёмная','Светлая'];
 export const blank={dimensions:'',patina:'',grinding:'',sample:false,location:''};
@@ -15,14 +15,16 @@ export function product(source:string){
     for(const option of options)if(take(new RegExp('(?<![\\p{L}\\d])'+option.replace(' ','\\s*')+'(?![\\p{L}\\d])','iu')))return option;
     return '';
   }
-  const material=choice(materials)||(code?'Латунь':'');
-  const finish=choice(grinding);
+  const metals:Record<string,string>={НШ:'Нержавейка',ЛШ:'Латунь',МШ:'Медь'};
+  const polish=take(/(?<![\p{L}\d])[НЛМ]Ш(?![\p{L}\d])/iu).toUpperCase();
+  const material=choice(materials)||metals[polish]||(code?'Латунь':'');
+  const finish=choice(grinding)||(polish?'Требуется':'');
   title=title.replace(/П\s*-\s*образный/iu,'- П образный').replace(/\s+/g,' ').replace(/^[ ,;-]+|[ ,;-]+$/g,'').replace(/- - /g,'- ');
   return {...blank,title:title||source,material,dimensions,grinding:finish,patina:code==='ЛПТ'?'Тёмная':code?'Средняя':''};
 }
 
 // Human-readable suffix travels with the step through the existing route and operation API.
-const labels={dimensions:'Размеры',patina:'Патина',grinding:'Шлифовка',sample:'По образцу',location:'Где образец'};
+const labels={dimensions:'Размеры',grinding:'Шлифовка',patina:'Патина',sample:'По образцу',location:'Где образец'};
 const keys=Object.keys(labels) as (keyof typeof labels)[];
 const marker='[Параметры этапа]\n';
 export function encode(d:typeof blank & {comment?:string|null}){
@@ -40,5 +42,8 @@ export function decode(value?:string|null){
     if(key==='sample')result.sample=true;
     else result[key]=row.slice(labels[key].length+2);
   }
-  return encode(result)===comment?result:original;
+  // The first release wrote patina before grinding.
+  const current=encode(result);
+  const legacy=current.slice(0,start)+current.slice(start).replace(/\n(Шлифовка: [^\n]+)\n(Патина: [^\n]+)/, '\n$2\n$1');
+  return current===comment||legacy===comment?result:original;
 }
