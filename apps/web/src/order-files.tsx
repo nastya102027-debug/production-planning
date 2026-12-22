@@ -3,7 +3,7 @@ import { FileText, FolderOpen, Image as ImageIcon, Paperclip, Trash2, Upload, X 
 import { productionApi, useChatEvents } from "./production-api";
 import "./order-files.css";
 
-type OrderFile = { id: string; source: "rkd" | "calculator" | "1c" | "chat"; title: string; name: string; mime: string; size: number; url: string; createdAt: string };
+export type OrderFile = { id: string; source: "rkd" | "calculator" | "1c" | "chat"; title: string; name: string; mime: string; size: number; url: string; createdAt: string };
 type FilesData = { files: OrderFile[]; canUploadRkd: boolean };
 const sourceLabels: Record<OrderFile["source"], string> = { rkd: "РКД заказа", calculator: "из калькулятора", "1c": "из 1С", chat: "из чата" };
 const fileSize = (bytes: number) => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} КБ` : `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} МБ`;

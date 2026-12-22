@@ -13,6 +13,7 @@
     "@vitejs/plugin-react": "latest",
     "@xyflow/react": "^12.11.6",
     "lucide-react": "latest",
+    "pdfjs-dist": "^5.4.624",
     "react": "latest",
     "react-dom": "latest",
     "typescript": "latest",
