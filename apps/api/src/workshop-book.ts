@@ -66,6 +66,16 @@ export function workshopBook(jobs:Job[],positions:Position[],day:string,manageme
     for(const j of jobs)all.row([date(j.start),date(j.ship),j.buyer,j.production,j.org,j.center,j.kind,j.product,j.spec,j.qty,j.material,j.note,j.next,j.state,null,null],j.urgent,j.org==="ЭкоНитрид");
     all.finish();
   }
+  if(!management){
+    const plan=sheet(book,"План цехов","План цехов   /   "+day,
+      "Выберите участок в фильтре. В плане есть и задания, которые ещё ждут передачи.",
+      ["Участок","Запуск","Отгрузка","Организация","Заказ / ЗП","Изделие","Характеристика / материал","Кол-во","Статус / комментарий","Передать","Подпись","Дата готовности"],
+      [16,11,11,15,14,24,22,9,21,15,11,13]);
+    for(const j of jobs)plan.row([j.center,date(j.start),date(j.ship),j.org,[j.buyer,j.production&&"ЗП "+j.production].filter(Boolean).join("\n"),j.product,
+      [j.material&&!j.spec.toLowerCase().includes(j.material.toLowerCase())?j.material:"",j.spec].filter(Boolean).join("\n"),j.qty,
+      [...new Set([j.urgent?"СРОЧНО":"",j.state,j.note].filter(Boolean))].join("\n"),j.next,null,null],j.urgent,j.org==="ЭкоНитрид");
+    plan.finish();
+  }
   for(const center of centers){
     const rows=jobs.filter(j=>j.center===center);
     const base=center.replace(/[\\/:?*\[\]']/g," ").trim().slice(0,31)||"Участок";
