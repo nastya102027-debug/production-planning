@@ -1,0 +1,57 @@
+/* Route editor palette; values are scoped so the rest of the site keeps its theme. */
+:root .route-backdrop .graph-builder {
+  --r1:#101010; --r2:#191919; --r3:#242424; --r4:#f6f1e7;
+  --r5:#c6ba9d; --r6:#66583b; --r7:#dfbb65; --r8:#f3d37e;
+  --r9:#0a0907; --r10:#2e271a; --r11:#18140d;
+  color:var(--r4)!important; background:var(--r1)!important;
+}
+:root[data-theme="light"] .route-backdrop .graph-builder {
+  --r1:#fbf6ed; --r2:#f6eee1; --r3:#fffaf2; --r4:#282116;
+  --r5:#756b5a; --r6:#d4c3a5; --r7:#8e631c; --r8:#c19137;
+  --r9:#fffaf1; --r10:#f7e8c9; --r11:#fffaf2;
+}
+:root .route-backdrop .graph-builder :is(header,.graph-toolbar,.graph-palette,.graph-inspector,footer) {
+  color:var(--r4); background:var(--r2)!important; border-color:var(--r6)!important;
+}
+:root .route-backdrop .graph-builder :is(h2,h3,h4,label,p,b,strong) { color:var(--r4); }
+:root .route-backdrop .graph-builder :is(small,.graph-palette>b) { color:var(--r7)!important; }
+:root .route-backdrop .graph-builder :is(input,textarea,select) {
+  color:var(--r4)!important; background:var(--r3)!important; border-color:var(--r6)!important;
+}
+:root .route-backdrop .graph-builder :is(input,textarea)::placeholder { color:var(--r5)!important; }
+:root .route-backdrop .graph-builder :is(input,textarea,select):focus-visible { outline:2px solid var(--r7)!important; outline-offset:2px; }
+:root .route-backdrop .graph-builder button:not(.graph-card-delete) {
+  color:var(--r4)!important; background:var(--r3)!important; border-color:var(--r6)!important;
+}
+:root .route-backdrop .graph-builder button:not(:disabled):hover { border-color:var(--r7)!important; }
+:root .route-backdrop .graph-builder>aside.graph-palette {
+  display:flex; flex-flow:row wrap; gap:8px; align-items:center;
+  padding:12px 16px; max-height:min(34dvh,270px); overflow:auto;
+}
+:root .route-backdrop .graph-builder>aside.graph-palette button {
+  display:inline-flex; align-items:center; gap:10px; flex:1 1 205px; max-width:250px; min-width:min(205px,100%);
+  min-height:50px; padding:9px 12px; text-align:left; border-radius:10px;
+}
+:root .route-backdrop .graph-builder>aside.graph-palette button>span:nth-child(2) { flex:1; min-width:0; font-size:15px; line-height:1.3; overflow-wrap:normal; word-break:normal; }
+:root .route-backdrop .graph-builder :is(.palette-icon,.stage-icon) { flex:none; width:24px; height:24px; color:var(--r7); stroke-width:1.8; }
+:root .route-backdrop .graph-builder .palette-plus { color:var(--r7); font-size:20px; line-height:1; }
+:root .route-backdrop .graph-builder .graph-canvas { background:var(--r9)!important; }
+:root .route-backdrop .graph-builder .graph-stage {
+  color:var(--r4)!important; background:var(--r3)!important; border-color:var(--r6)!important;
+  box-shadow:0 6px 20px var(--r11); overflow:hidden;
+}
+:root .route-backdrop .graph-builder .graph-stage.selected { outline:2px solid var(--r7); outline-offset:1px; border-color:var(--r7)!important; }
+:root .route-backdrop .graph-builder .stage-body { min-height:0; width:100%; overflow:auto; overflow-wrap:anywhere; }
+:root .route-backdrop .graph-builder .stage-heading { display:flex; align-items:flex-start; gap:9px; min-width:0; padding-right:20px; }
+:root .route-backdrop .graph-builder .stage-heading strong { min-width:0; padding:0; overflow-wrap:anywhere; }
+:root .route-backdrop .graph-builder .stage-body :is(b,span,strong,li) { color:var(--r4)!important; white-space:normal; overflow-wrap:anywhere; }
+:root .route-backdrop .graph-builder .graph-material-list { max-height:none; overflow:visible; }
+:root .route-backdrop .graph-builder .stage-components ul { margin:4px 0 0; padding-left:20px; }
+:root .route-backdrop .graph-builder .graph-card-delete { color:var(--r5)!important; }
+:root .route-backdrop .graph-builder .react-flow__handle { background:var(--r7)!important; border-color:var(--r1)!important; }
+:root .route-backdrop .graph-builder .graph-help { color:var(--r4); background:var(--r2); }
+:root .route-backdrop .graph-builder footer .primary { color:var(--r11)!important; background:linear-gradient(135deg,var(--r8),var(--r7))!important; border-color:var(--r7)!important; }
+@media(max-width:980px) {
+  :root .route-backdrop .graph-builder>aside.graph-palette { max-height:28dvh; }
+  :root .route-backdrop .graph-builder>aside.graph-palette button { flex-basis:205px; min-height:46px; }
+}
