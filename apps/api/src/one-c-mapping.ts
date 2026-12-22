@@ -4,22 +4,33 @@ export type VersionedOneCOrder = { Ref_Key: string; DataVersion: string };
 
 type OneCCustomerOrderNumber = {
   Number?: unknown;
+  Комментарий?: unknown;
   НомерПоДаннымКлиента?: unknown;
   НомерЗаказаКлиента?: unknown;
   НомерЗаказаПокупателя?: unknown;
 };
 
-export function customerOrderNumberFromOneC(order: OneCCustomerOrderNumber): string | null {
-  const values = [order.НомерПоДаннымКлиента, order.НомерЗаказаКлиента, order.НомерЗаказаПокупателя, order.Number];
-  for (const value of values) {
-    if (typeof value === "string" && value.trim()) return value.trim();
+export function customerOrderNumberFromOneC(order: OneCCustomerOrderNumber, productionComment?: string): string | null {
+  for (const raw of [order.НомерПоДаннымКлиента, order.НомерЗаказаКлиента, order.НомерЗаказаПокупателя]) {
+    const value = typeof raw === "number" || typeof raw === "string" ? String(raw).trim() : "";
+    if (value && !/^ЛТФР\s*-/iu.test(value) && value !== String(order.Number ?? "").trim()) return value;
   }
-  return null;
+  for (const comment of [productionComment,order.Комментарий]) {
+    const match = typeof comment==="string" && comment.match(/^\s*(?:заказ\s*)?№?\s*(\d{6})(?=\s|$|[,;])/iu);
+    if (match) return match[1];
+  }
+  const number=String(order.Number??"").trim();
+  return /^\d+$/.test(number) ? number : null;
 }
 
-export function mapOneCOrganization(value: string): Organization {
+export function isPartnerState(value:string){
+  const key=value.toLowerCase().replaceAll("ё","е").replace(/[^а-я]/gu,"");
+  return key.includes("партнерэконитрид");
+}
+
+export function mapOneCOrganization(value: string, state=""): Organization {
   const normalized = value.toLocaleLowerCase("ru-RU").replaceAll("ё", "е");
-  if (normalized.includes("эконитрид")) return "ECONTRID";
+  if (isPartnerState(state) || normalized.includes("эконитрид")) return "ECONTRID";
   if (normalized.includes("ветров")) return "IP_VETROV";
   return "LATUNING";
 }
@@ -30,7 +41,8 @@ export function mapOneCStatus(value: string): OrderStatus {
   if (normalized.includes("закуп") || normalized.includes("обеспеч")) return "PROCUREMENT";
   if (normalized.includes("гп частично")) return "PARTIALLY_READY";
   if (normalized === "гп" || normalized.includes("готов")) return "READY_FOR_LAUNCH";
-  return "IN_PRODUCTION";
+  if (/^(?:в )?производств(?:о|е)(?:$|[ ,(])/u.test(normalized.trim())) return "IN_PRODUCTION";
+  return "DRAFT";
 }
 
 export function selectChangedOrders<T extends VersionedOneCOrder>(rows: T[], knownVersions: Map<string, string | null>): T[] {

@@ -1,3 +1,4 @@
+import {planningPage} from "./planning-order.js";
 import {productionAnalytics} from "./analytics.js";
 import {isDateOnly,parseDateOnly,subtractWorkingDays} from "./working-days.js";
 import {remainingPlanInput} from "./remaining-plan.js";
@@ -97,13 +98,22 @@ export function productionRouter(prisma: PrismaClient, hub: EventHub) {
   router.post("/order-items/:itemId/route-templates/:templateId/apply",plannerOnly,async(req,res)=>{const itemId=z.string().uuid().parse(req.params.itemId),templateId=z.string().uuid().parse(req.params.templateId);const route=await prisma.$transaction(async tx=>{const [item,template]=await Promise.all([tx.orderItem.findFirst({where:{id:itemId,archivedAt:null,order:{archivedAt:null}}}),tx.routeTemplate.findFirst({where:{id:templateId,archivedAt:null},include:{steps:{include:{predecessors:true},orderBy:{position:"asc"}}}})]);if(!item)throw new ProductionError(404,"Позиция не найдена");if(!template?.steps.length)throw new ProductionError(400,"Шаблон недоступен или не содержит этапов");const version=(await tx.route.aggregate({where:{orderItemId:itemId},_max:{version:true}}))._max.version??0;const created=await tx.route.create({data:{orderItemId:itemId,name:template.name,version:version+1,sourceTemplateId:template.id}});const byId=new Map<string,string>();for(const step of template.steps){const row=await tx.routeStep.create({data:{routeId:created.id,workCenterId:step.workCenterId,title:step.title,position:step.position,canvasX:step.canvasX,canvasY:step.canvasY,material:step.material,quantity:step.quantity,unit:step.unit,comment:step.comment,components:step.components===null?Prisma.JsonNull:step.components as Prisma.InputJsonValue}});byId.set(step.id,row.id);}for(const step of template.steps)for(const link of step.predecessors)await tx.routeStepDependency.create({data:{predecessorId:byId.get(link.predecessorId)!,successorId:byId.get(step.id)!}});await tx.auditLog.create({data:{actorId:req.session!.sub,action:"ROUTE_TEMPLATE_APPLIED",entityType:"Route",entityId:created.id,after:{templateId}}});return tx.route.findUniqueOrThrow({where:{id:created.id},include:routeInclude});});res.status(201).json(route);});
   router.get("/planning/orders", plannerOnly, async (req, res) => {
     const query = z.object({ search: z.string().trim().max(100).default(""), page: z.coerce.number().int().min(1).default(1), orderId: z.string().uuid().optional() }).parse(req.query);
-    const where: Prisma.OrderWhereInput = { archivedAt: null, ...(query.search ? { OR: [{ productionOrderNumber: { contains: query.search, mode: "insensitive" } }, { items: { some: { name: { contains: query.search, mode: "insensitive" } } } }] } : {}) };
+    const contains={contains:query.search,mode:"insensitive" as const};
+    const where:Prisma.OrderWhereInput={archivedAt:null,...(query.search?{OR:[
+      {productionOrderNumber:contains},{customerOrderNumber:contains},{internalCustomerNumber:contains},
+      {items:{some:{name:contains}}}
+    ]}:{})};
     const include = { items: { include: { launchItems: { select: { quantity: true } } } } } as const;
-    const [pageItems, total, focusedOrder] = await prisma.$transaction([
-      prisma.order.findMany({ where, include, orderBy: { createdAt: "desc" }, skip: (query.page - 1) * 30, take: 30 }),
-      prisma.order.count({ where }),
-      query.orderId ? prisma.order.findFirst({ where: { id: query.orderId, archivedAt: null }, include }) : prisma.order.findFirst({ where: { id: "00000000-0000-0000-0000-000000000000" }, include })
-    ]);
+    const {pageItems,total,focusedOrder}=await prisma.$transaction(async tx=>{
+      const summaries=await tx.order.findMany({where,select:{
+        id:true,sourceCreatedAt:true,createdAt:true,_count:{select:{launches:true}}
+      }});
+      const ids=planningPage(summaries,query.page);
+      const rows=await tx.order.findMany({where:{archivedAt:null,id:{in:query.orderId?[...ids,query.orderId]:ids}},include});
+      const byId=new Map(rows.map(row=>[row.id,row]));
+      return {pageItems:ids.flatMap(id=>byId.get(id)??[]),total:summaries.length,
+        focusedOrder:query.orderId?byId.get(query.orderId):undefined};
+    });
     const items = focusedOrder && !pageItems.some(order => order.id === focusedOrder.id) ? [focusedOrder, ...pageItems] : pageItems;
     res.json({ items: items.map(order => ({ ...order, items: order.items.map(item => ({ ...item, unitPrice: Number(item.unitPrice), launchedQuantity: item.launchItems.reduce((sum, launch) => sum + launch.quantity, 0), launchItems: undefined })) })), total });
   });

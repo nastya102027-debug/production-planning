@@ -133,3 +133,9 @@
   :root .shell .content .analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   :root .shell .analytics-metrics article{padding:10px;overflow-wrap:anywhere}
 }
+
+:root .planning-orders .queue-note{display:block;font-size:14px;line-height:1.35;padding:0 2px 10px}
+:root .planning-orders button .order-state,:root .order-row .order-statuses .status{white-space:normal!important;overflow-wrap:anywhere;max-width:100%;height:auto!important;line-height:1.35}
+:root body .order-row.partner-blue,:root body .planning-orders button.partner-blue{border-inline-start:5px solid #438ef7!important;background:color-mix(in srgb,#398dff 10%,var(--lt-paper))!important}
+:root body .partner-blue .order-statuses .status,:root body .planning-orders button.partner-blue .order-state,:root body .partner-blue .order-identity small:last-child{background:#154c99!important;color:white!important;border-radius:6px;padding:4px 8px}
+:root body .planning-orders button.partner-blue.selected{outline:2px solid #438ef7;outline-offset:-2px}

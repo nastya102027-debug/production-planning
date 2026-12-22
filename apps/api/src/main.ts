@@ -191,9 +191,16 @@ app.get("/api/orders/finance",auth,planner,async(req,res)=>{
   res.json({items:orders.map(order=>orderFinance(order,new Date()))});
 });
 
+app.get("/api/orders/source-statuses", auth, planner, async (_req,res)=>{
+  const rows=await prisma.order.findMany({where:{sourceStatus:{not:null},archiveClearedAt:null},
+    distinct:["sourceStatus"],select:{sourceStatus:true},orderBy:{sourceStatus:"asc"}});
+  res.json(rows.map(row=>row.sourceStatus));
+});
+
 app.get("/api/orders", auth, planner, async (req, res) => {
   const query = z.object({
     search: z.string().trim().max(100).optional(), archived: z.enum(["true", "false"]).optional(),
+    sourceStatus:z.string().trim().min(1).optional(),
     status: z.enum(["DRAFT","PROCUREMENT","READY_FOR_LAUNCH","IN_PRODUCTION","PARTIALLY_READY","COMPLETED","ARCHIVED"]).optional(),
     organization: z.enum(["IP_VETROV","LATUNING","ECONTRID"]).optional(), source: z.enum(["1C","MANUAL"]).optional(),
     from: z.string().refine(isDateOnly).optional(), to: z.string().refine(isDateOnly).optional()
@@ -201,11 +208,11 @@ app.get("/api/orders", auth, planner, async (req, res) => {
   const dateRange={...(query.from?{gte:parseDateOnly(query.from)}:{}),...(query.to?{lt:new Date(parseDateOnly(query.to).getTime()+86_400_000)}:{})};
   const filters:Prisma.OrderWhereInput[]=[];
   if(query.from||query.to)filters.push({OR:[{sourceCreatedAt:dateRange},{sourceCreatedAt:null,createdAt:dateRange}]});
-  if(query.search){const contains={contains:query.search,mode:"insensitive" as const};filters.push({OR:[{productionOrderNumber:contains},{customerOrderNumber:contains},{customer:contains}]});}
+  if(query.search){const contains={contains:query.search,mode:"insensitive" as const};filters.push({OR:[{productionOrderNumber:contains},{customerOrderNumber:contains},{internalCustomerNumber:contains},{customer:contains}]});}
   const orders = await prisma.order.findMany({
     where: {
       archivedAt: query.archived === "true" ? { not: null } : null, archiveClearedAt:null,
-      ...(query.status?{status:query.status}:{}), ...(query.organization?{organization:query.organization}:{}),
+      ...(query.sourceStatus?{sourceStatus:query.sourceStatus}:query.status?{status:query.status,sourceStatus:null}:{}), ...(query.organization?{organization:query.organization}:{}),
       ...(query.source==="1C"?{externalSource:"1C"}:query.source==="MANUAL"?{externalSource:null}:{}),
       AND:filters
     },
@@ -234,7 +241,7 @@ app.get("/api/orders/export", auth, planner, async (req, res) => {
   const escape = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
   const rows = [["Производство №", "Заказ клиента №", "Организация", "Статус", "Срок", "Позиция", "Количество", "Цена за единицу", "Сумма"]];
   for (const order of orders) for (const item of order.items) rows.push([
-    order.productionOrderNumber, order.customerOrderNumber, order.organization, order.status,
+    order.productionOrderNumber, order.customerOrderNumber, order.organization, order.sourceStatus||order.status,
     order.dueDate?.toISOString().slice(0, 10), item.name, item.quantity, Number(item.unitPrice).toFixed(2),
     (Number(item.unitPrice) * item.quantity).toFixed(2)
   ] as string[]);

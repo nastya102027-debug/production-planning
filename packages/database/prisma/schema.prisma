@@ -107,6 +107,8 @@ model Order {
   externalVersion String?
   lastSyncedAt DateTime?
   sourceCreatedAt DateTime?
+  sourceStatus String?
+  internalCustomerNumber String?
   customerOrderNumber String?
   customer String?
   organization Organization?

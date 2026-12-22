@@ -34,9 +34,9 @@ export function orderFilesRouter(prisma: PrismaClient) {
   });
 
   async function requireOrder(req: Request) {
-    const order = await prisma.order.findFirst({ where: { AND: [{ id: z.string().uuid().parse(req.params.id) }, await orderAccessWhere(prisma, req.session!)] }, select: { id: true, productionOrderNumber: true, customerOrderNumber: true } });
+    const order = await prisma.order.findFirst({ where: { AND: [{ id: z.string().uuid().parse(req.params.id) }, await orderAccessWhere(prisma, req.session!)] }, select: { id: true, productionOrderNumber: true, customerOrderNumber: true, internalCustomerNumber: true } });
     if (!order) throw new ProductionError(404, "Заказ не найден");
-    return { ...order, deals: orderFileKeys(order.productionOrderNumber, order.customerOrderNumber) };
+    return { ...order, deals: orderFileKeys(order.productionOrderNumber, order.customerOrderNumber, order.internalCustomerNumber) };
   }
 
   router.get("/orders/:id/files", async (req, res) => {
