@@ -2,6 +2,7 @@
 .graph-builder{width:min(1480px,96vw);height:min(900px,92vh);font-size:12px;border-radius:12px;box-shadow:0 20px 70px #142a2633}
 .graph-builder>header,.graph-toolbar,.graph-builder>footer{padding:10px 16px;gap:10px}
 .graph-builder h2{font-size:18px;line-height:1.3}.graph-builder small{font-size:9px}
+.graph-builder .graph-header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .graph-builder button{font-size:12px;padding:7px 10px}.graph-builder input,.graph-builder select,.graph-builder textarea{font-size:12px;padding:7px 8px}
 .graph-workspace{grid-template-columns:168px minmax(0,1fr) 238px}.graph-toolbar label{min-width:160px}.graph-toolbar>span{font-size:11px;white-space:nowrap}
 .graph-palette,.graph-inspector{padding:12px;gap:8px;scrollbar-width:thin}.graph-palette>*{flex-shrink:0}

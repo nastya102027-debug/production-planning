@@ -15,7 +15,7 @@ it('round trips edits, unchecked sample location and legacy notes',()=>{
   expect(decode('Текст [Параметры этапа]\nдругое').comment).toBe('Текст [Параметры этапа]\nдругое');
 });
 it.each([['НШ','Нержавейка'],['лш','Латунь'],['МШ','Медь']])('recognizes %s without assuming patina or method', (code,material)=>{
-  expect(product('Ручка 20х40 '+code)).toMatchObject({title:'Ручка',material,grinding:'Требуется',patina:''});
+  expect(product('Ручка 20х40 '+code)).toMatchObject({title:'Ручка',material,grinding:'',patina:''});
 });
 it('keeps explicit grade, method and optional patina',()=>{
   expect(product('Профиль Нержа 430 НШ Коста')).toMatchObject({material:'Нержа 430',grinding:'Коста',patina:''});
@@ -26,4 +26,22 @@ it('reads prior parameters and writes grinding first',()=>{
   const data=decode('Важно\n\n[Параметры этапа]\nПатина: Средняя\nШлифовка: Коста\nПо образцу: Да');
   expect(data).toMatchObject({patina:'Средняя',grinding:'Коста',sample:true,comment:'Важно'});
   expect(encode(data)).toContain('Шлифовка: Коста\nПатина: Средняя');
+});
+it('recognizes the requested product dimensions, nitride and finish without guessing BB',()=>{
+  expect(product('Фасадная кассета 390х450х22х1мм НШ Champagne Light CLVF')).toMatchObject({title:'Фасадная кассета',dimensions:'390х450х22х1 мм',material:'Нержавейка',grinding:'Вибрационная (шагрень)',patina:'',nitride:'Champagne Light',finish:'Антипальчик'});
+  expect(product('Фасадная кассета 390х450х22х1мм НШ Black BB')).toMatchObject({material:'Нержавейка',nitride:'Black',grinding:'',patina:'',finish:''});
+  expect(product('Профиль НШ Silver')).toMatchObject({nitride:'',finish:'',grinding:''});
+  expect(product('Профиль НШ Лак').finish).toBe('Лак');
+  expect(product('НШ')).toMatchObject({title:'',material:'Нержавейка',dimensions:'',grinding:'',patina:'',nitride:'',finish:''});
+  expect(product('Профиль НШ V')).toMatchObject({grinding:'Вибрационная (шагрень)',finish:''});
+  expect(product('Профиль НШ F')).toMatchObject({grinding:'',finish:'Антипальчик'});
+  expect(product('Профиль НШ VF')).toMatchObject({grinding:'Вибрационная (шагрень)',finish:'Антипальчик'});
+  expect(product('Профиль НШ Black BB')).toMatchObject({nitride:'Black',grinding:'',finish:''});
+});
+it('round trips manually edited coatings without changing legacy comments',()=>{
+  const data={...blank,dimensions:'3х4 мм',grinding:'Вибрационная (шагрень)',patina:'',nitride:'Другой цвет',finish:'Лак',sample:false,location:'',comment:'Сверить кромки'};
+  expect(decode(encode(data))).toEqual(data);
+  const old='Важно\n\n[Параметры этапа]\nРазмеры: 3х4\nПатина: Средняя\nШлифовка: Коста\nПо образцу: Да';
+  expect(decode(old)).toMatchObject({dimensions:'3х4',patina:'Средняя',grinding:'Коста',nitride:'',finish:'',comment:'Важно'});
+  expect(decode('Свободный старый комментарий').comment).toBe('Свободный старый комментарий');
 });

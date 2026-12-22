@@ -17,7 +17,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .planning-workspace { display: grid; grid-template-columns: 225px minmax(0,1fr); border: 1px solid #dce3dd; background: #fff; border-radius: 6px; overflow: hidden; }
 .planning-orders { padding: 14px; border-right: 1px solid #dce3dd; background: #f9faf8; }
 .planning-orders>header { display: flex; justify-content: space-between; padding: 12px 2px; font-size: 13px; }
-.planning-orders>div:not(.pagination) { display: grid; gap: 8px; max-height: 580px; overflow: auto; }
+.planning-orders>div:not(.pagination) { display: grid; gap: 8px; max-height: 580px; overflow: auto; overflow-anchor: none; }
 .planning-orders>div>button:not(.secondary) { display: grid; gap: 7px; text-align: left; padding: 12px; background: #fff; color: #24392b; border: 1px solid #dce3dd; border-radius: 5px; }
 .planning-orders>div>button.selected { border-color: #c86546; box-shadow: inset 3px 0 #c86546; }
 .planning-orders b, .planning-orders small { display: block; }

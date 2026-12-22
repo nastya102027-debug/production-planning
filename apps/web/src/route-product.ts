@@ -1,7 +1,7 @@
 export const materials=['Латунь','Медь','Нержа 304','Нержа 430','Нержавейка','Алюминий','Сталь'];
 export const grinding=['ШЛПС','Коста','Вибрационная'];
 export const patinas=['Средняя','Тёмная','Светлая'];
-export const blank={dimensions:'',patina:'',grinding:'',sample:false,location:''};
+export const blank={dimensions:'',grinding:'',patina:'',nitride:'',finish:'',sample:false,location:''};
 export function product(source:string){
   let title=source;
   const take=(pattern:RegExp)=>{
@@ -9,7 +9,7 @@ export function product(source:string){
     if(match)title=title.replace(pattern,' ');
     return match;
   };
-  const dimensions=take(/\d+(?:[.,]\d+)?(?:\s*[xх×]\s*\d+(?:[.,]\d+)?)+/iu).replace(/\s*[xх×]\s*/giu,'х');
+  const dimensions=take(/\d+(?:[.,]\d+)?(?:\s*[xх×]\s*\d+(?:[.,]\d+)?)+(?:\s*мм(?![\p{L}\d]))?/iu).replace(/\s*[xх×]\s*/giu,'х').replace(/\s*мм$/iu,' мм');
   const code=take(/(?<![\p{L}\d])ЛП(?:СР|СВ|Т)(?![\p{L}\d])/iu).toUpperCase();
   function choice(options:string[]){
     for(const option of options)if(take(new RegExp('(?<![\\p{L}\\d])'+option.replace(' ','\\s*')+'(?![\\p{L}\\d])','iu')))return option;
@@ -18,13 +18,22 @@ export function product(source:string){
   const metals:Record<string,string>={НШ:'Нержавейка',ЛШ:'Латунь',МШ:'Медь'};
   const polish=take(/(?<![\p{L}\d])[НЛМ]Ш(?![\p{L}\d])/iu).toUpperCase();
   const material=choice(materials)||metals[polish]||(code?'Латунь':'');
-  const finish=choice(grinding)||(polish?'Требуется':'');
+  const nitride=choice(['Champagne Light','Black']);
+  let grindingValue=choice(grinding);
+  if(take(/(?<![\p{L}\d])шагрень(?![\p{L}\d])/iu))grindingValue='Вибрационная (шагрень)';
+  let finish=choice(['Лак','Антипальчик']);
+  let suffix:string;
+  while((suffix=take(/(?<![\p{L}\d])(?:CL)?(?:VF|V|F)(?![\p{L}\d])\s*$/iu))){
+    const flags=suffix.trim().toUpperCase().replace(/^CL/,'');
+    if(flags.includes('V')&&!grindingValue)grindingValue='Вибрационная (шагрень)';
+    if(flags.includes('F')&&!finish)finish='Антипальчик';
+  }
   title=title.replace(/П\s*-\s*образный/iu,'- П образный').replace(/\s+/g,' ').replace(/^[ ,;-]+|[ ,;-]+$/g,'').replace(/- - /g,'- ');
-  return {...blank,title:title||source,material,dimensions,grinding:finish,patina:code==='ЛПТ'?'Тёмная':code?'Средняя':''};
+  return {...blank,title,material,dimensions,grinding:grindingValue,patina:code==='ЛПТ'?'Тёмная':code?'Средняя':'',nitride,finish};
 }
 
 // Human-readable suffix travels with the step through the existing route and operation API.
-const labels={dimensions:'Размеры',grinding:'Шлифовка',patina:'Патина',sample:'По образцу',location:'Где образец'};
+const labels={dimensions:'Размеры',grinding:'Шлифовка',patina:'Патина',nitride:'Нитрид',finish:'Финишное покрытие',sample:'По образцу',location:'Где образец'};
 const keys=Object.keys(labels) as (keyof typeof labels)[];
 const marker='[Параметры этапа]\n';
 export function encode(d:typeof blank & {comment?:string|null}){
