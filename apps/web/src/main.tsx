@@ -234,7 +234,7 @@ function OrdersScreen({onOpenChat,onOpenLaunch}:{onOpenChat:(orderId:string)=>vo
       {loading?<div className="table-empty">Загрузка…</div>:orders.length===0?<div className="table-empty"><ClipboardList/><b>{archived?"Архив пуст":"Заказов пока нет"}</b><span>{archived?"Нет записей по текущему поиску":"Создайте первый заказ вручную"}</span></div>:sections.map(([key,rows])=><section className="lt-group" key={key}>
         {key&&<h3>{mode==="dates"&&key!=="Без срока"?displayDate(key):key} · {rows.length}</h3>}
         {rows.map(order=><div className="order-row" key={order.id} role="button" tabIndex={0} onClick={()=>{if(!archived){setEditing(order);setShowForm(true);}}} onKeyDown={e=>{if(e.target===e.currentTarget&&!archived&&(e.key==="Enter"||e.key===" ")){setEditing(order);setShowForm(true);}}}>
-        <OrderGallery orderId={order.id} revision={revision} openFiles={()=>setFilesOrder(order)}/>
+        <OrderGallery itemName={order.items[0]?.name||""} orderId={order.id} revision={revision} openFiles={()=>setFilesOrder(order)}/>
         <span className="order-identity"><b>{order.productionOrderNumber}</b><small>{order.customerOrderNumber||"—"}</small>{order.organization&&<small>{organizationLabel[order.organization]}</small>}</span>
         <span className="lt-product" title={order.items.map(i=>i.name+" · "+i.quantity+" шт.").join("; ")}><b>{order.items[0]?.name||"—"}</b><small>{order.items.length===1?order.items[0].quantity+" шт.":"Позиций: "+order.items.length}</small></span>
         <span><b>{displayDate(order.dueDate)}</b>{order.drawingApprovalDate&&<small>Согласовано: {displayDate(order.drawingApprovalDate)} · {order.productionLeadDays} раб. дн.</small>}</span>

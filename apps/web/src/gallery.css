@@ -81,14 +81,12 @@
   .planner-shell .orders-page>.page-actions :is(.secondary,.primary){min-width:0!important;padding:6px!important;font-size:13px!important;min-height:36px}
 }
 
-/* Фон пустой обложки не входит в список файлов заказа. */
-:root .planner-shell .orders-page .lt-cover[data-empty="true"] {
-  background: linear-gradient(transparent 25%, #241908ed 100%),
-    url("./assets/brass-cover.webp") center / cover no-repeat !important;
-  color: #fff !important;
-  align-items: flex-end;
-  padding: 0 4px 10px !important;
-  font-size: 13px !important;
-  font-weight: 600;
-  text-shadow: 0 1px 3px #201406;
+:root .planner-shell .orders-page .lt-cover[data-example="true"]{
+  height:112px;background:#eeeae9!important;color:#453f39!important
+}
+.lt-example{display:grid;justify-items:center;gap:2px;font-size:12px;line-height:1.15}
+.lt-product-art{
+  display:block;width:120px;max-width:100%;aspect-ratio:1.45;
+  background:url("./assets/product-covers.webp") no-repeat;
+  background-size:400% auto
 }

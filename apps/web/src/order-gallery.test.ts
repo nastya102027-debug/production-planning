@@ -30,3 +30,14 @@ it("оставляет доступными все PDF из 1С без угад�
   const files=[attachment("1c","v2","application/pdf"),attachment("1c","v1.pdf")];
   expect(previewFiles([...files,attachment("1c","part.dwg")],"a")).toEqual(files);
 });
+
+import { productCover } from "./product-cover";
+it("выбирает пример изделия по материалу и покрытию",()=>{
+  expect(productCover("Труба латунная")?.x).toBe(0);
+  expect(productCover("Профиль П-образный нерж. без нитрида")?.x).toBeCloseTo(33.33);
+  expect(productCover("Полоса AISI 304 нитрид золото")?.x).toBeCloseTo(66.67);
+  expect(productCover("Решётка нержавейка нитрид чёрный")?.x).toBe(100);
+  expect(productCover("Уголок нерж. нитрид")?.label).toContain("условный");
+  expect(productCover("Полоса 3000")).toBeNull();
+  expect(productCover("Латунь или нерж труба")).toBeNull();
+});

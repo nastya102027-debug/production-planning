@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Maximize2, Paperclip, X } from "lucide-react";
 import { productionApi } from "./production-api";
+import { productCover } from "./product-cover";
 import type { OrderFile } from "./order-files";
 
 const pdf = (f: OrderFile) => f.mime === "application/pdf" || /\.pdf$/i.test(f.name);
@@ -49,7 +50,7 @@ function Picture({file,width}: {file:OrderFile; width:number}) {
   return failed ? <span>Нет превью</span> : <img alt={file.name} src={file.url} decoding="async" onError={()=>setFailed(true)}/>;
 }
 
-export function OrderGallery({orderId, revision, openFiles}: {orderId:string; revision:number; openFiles:()=>void}) {
+export function OrderGallery({orderId, revision, openFiles, itemName}: {itemName:string; orderId:string; revision:number; openFiles:()=>void}) {
   const box=useRef<HTMLDivElement>(null);
   const dialog=useRef<HTMLDialogElement>(null);
   const [visible,setVisible]=useState(false);
@@ -78,6 +79,7 @@ export function OrderGallery({orderId, revision, openFiles}: {orderId:string; re
     return ()=>controller.abort();
   },[active,orderId,revision]);
   const file=files[index];
+  const cover=!file && state==="Нет вложений 1С" ? productCover(itemName) : null;
   function step(delta:number){
     if(files.length>1)setIndex(n=>(n+delta+files.length)%files.length);
   }
@@ -91,9 +93,12 @@ export function OrderGallery({orderId, revision, openFiles}: {orderId:string; re
       onTouchStart={e=>touch.current=e.touches[0].clientX}
       onTouchEnd={e=>{const dx=(touch.current??0)-e.changedTouches[0].clientX;if(Math.abs(dx)>40)step(Math.sign(dx));}}
       onKeyDown={e=>{e.stopPropagation();if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);if(e.key==="Escape")setExpanded(false);}}>
-      <button type="button" className="lt-cover" data-empty={state==="Нет вложений 1С" && !file} aria-expanded={expanded} title={file ? "1С · "+file.name : state+" · Все файлы заказа"}
+      <button type="button" className="lt-cover" data-example={!!cover} aria-expanded={expanded} title={file ? "1С · "+file.name : (cover ? "Иллюстрация · "+itemName+" · " : "")+state+" · Все файлы заказа"}
         aria-label={file?"Просмотр 1С: "+file.name:state+" · Все файлы заказа"} onClick={()=>file?setExpanded(!expanded):openFiles()}>
-        {file && active?<Picture key={file.url} file={file} width={320}/>:<><Paperclip size={16}/>{state}</>}
+        {file && active?<Picture key={file.url} file={file} width={320}/>:cover?
+          <span className="lt-example"><span className="lt-product-art" aria-hidden="true"
+            style={{aspectRatio:cover.ratio,backgroundPosition:cover.x+"% "+cover.y+"%"}}/>
+            <span>{cover.label}</span></span>:<><Paperclip size={16}/>{state}</>}
       </button>
       {arrows&&<div className="lt-arrows">{arrows}</div>}
     </div>
