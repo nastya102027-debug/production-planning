@@ -127,3 +127,10 @@
   :root .planner-shell .orders-page{--order-title:18px;--order-text:17px;--order-detail:16px}
   .planner-shell .orders-page .lt-switch button{min-width:0;padding:8px 4px}
 }
+
+/* Снимки каталога Latuning, по 10 миниатюр в строке. */
+.lt-catalog-art{
+  display:block;width:110px;max-width:100%;aspect-ratio:5/4;
+  background:url("./assets/latuning-catalog.webp") no-repeat;
+  background-size:1000% 1100%;
+}

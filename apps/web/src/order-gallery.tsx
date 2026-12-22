@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Maximize2, Paperclip, X } from "lucide-react";
 import { productionApi } from "./production-api";
+import { catalogCover } from "./catalog-cover";
 import { productCover } from "./product-cover";
 import type { OrderFile } from "./order-files";
 
@@ -79,7 +80,13 @@ export function OrderGallery({orderId, revision, openFiles, itemName}: {itemName
     return ()=>controller.abort();
   },[active,orderId,revision]);
   const file=files[index];
-  const cover=!file && state==="Нет вложений 1С" ? productCover(itemName) : null;
+  const empty=!file && state==="Нет вложений 1С";
+  const illustration=empty ? productCover(itemName) : null;
+  const model=empty ? catalogCover(itemName) : null;
+  // Если задана отделка, не заменяем подходящий образец стали фотографией латунного профиля.
+  const catalog=model && !(illustration && /нерж|aisi|нитрид|pvd|сталь|стали/i.test(itemName)) ? model : null;
+  const cover=catalog ? null : illustration;
+  const hint=catalog ? `Аналог из каталога · ${catalog.name} · арт. ${catalog.sku}. Размер и отделка могут отличаться. Нет вложений 1С` : "";
   function step(delta:number){
     if(files.length>1)setIndex(n=>(n+delta+files.length)%files.length);
   }
@@ -93,9 +100,12 @@ export function OrderGallery({orderId, revision, openFiles, itemName}: {itemName
       onTouchStart={e=>touch.current=e.touches[0].clientX}
       onTouchEnd={e=>{const dx=(touch.current??0)-e.changedTouches[0].clientX;if(Math.abs(dx)>40)step(Math.sign(dx));}}
       onKeyDown={e=>{e.stopPropagation();if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);if(e.key==="Escape")setExpanded(false);}}>
-      <button type="button" className="lt-cover" data-example={!!cover} aria-expanded={expanded} title={file ? "1С · "+file.name : (cover ? "Иллюстрация · "+itemName+" · " : "")+state+" · Все файлы заказа"}
-        aria-label={file?"Просмотр 1С: "+file.name:state+" · Все файлы заказа"} onClick={()=>file?setExpanded(!expanded):openFiles()}>
-        {file && active?<Picture key={file.url} file={file} width={320}/>:cover?
+      <button type="button" className="lt-cover" data-example={!!cover || !!catalog} aria-expanded={expanded} title={hint || (file ? "1С · "+file.name : (cover ? "Иллюстрация · "+itemName+" · " : "")+state+" · Все файлы заказа")}
+        aria-label={hint || (file?"Просмотр 1С: "+file.name:state+" · Все файлы заказа")} onClick={()=>file?setExpanded(!expanded):openFiles()}>
+        {file && active?<Picture key={file.url} file={file} width={320}/>:catalog?
+          <span className="lt-example"><span className="lt-catalog-art" aria-hidden="true"
+            style={{backgroundPosition:(catalog.index%10)*100/9+"% "+Math.floor(catalog.index/10)*10+"%"}}/>
+            <span>Аналог · {catalog.sku}</span></span>:cover?
           <span className="lt-example"><span className="lt-product-art" aria-hidden="true"
             style={{aspectRatio:cover.ratio,backgroundPosition:cover.x+"% "+cover.y+"%"}}/>
             <span>{cover.label}</span></span>:<><Paperclip size={16}/>{state}</>}
