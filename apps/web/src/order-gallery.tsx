@@ -5,12 +5,14 @@ import { productionApi } from "./production-api";
 import type { OrderFile } from "./order-files";
 
 const pdf = (f: OrderFile) => f.mime === "application/pdf" || /\.pdf$/i.test(f.name);
-function priority(f: OrderFile) {
-  return (pdf(f) ? 3 : 0) + (f.source === "1c" ? 0 : f.source === "rkd" ? 1 : 2);
-}
 
-export function previewFiles(files:OrderFile[]) {
-  return files.filter(f=>f.source!=="chat" && (pdf(f)||/\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(f.name)||/^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(f.mime))).sort((a,b)=>priority(a)-priority(b));
+export function previewFiles(files:OrderFile[], orderId:string) {
+  return files.filter(f =>
+    f.source === "1c" &&
+    f.url === `/api/orders/${orderId}/files/1c/${f.id}` &&
+    (pdf(f) || /\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(f.name) ||
+      /^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(f.mime))
+  ).sort((a,b)=>Number(pdf(a))-Number(pdf(b)));
 }
 
 function Sheet({file, width}: {file:OrderFile; width:number}) {
@@ -64,15 +66,15 @@ export function OrderGallery({orderId, revision, openFiles}: {orderId:string; re
   },[]);
   const active=visible || expanded;
   useEffect(()=>{
-    if(!active)return;
+    if(!active){setFiles([]);setIndex(0);setState("Загрузка…");return;}
     const controller=new AbortController();
     productionApi<{files:OrderFile[]}>(`/orders/${orderId}/files`,{signal:controller.signal}).then(data=>{
       if(controller.signal.aborted)return;
-      const next=previewFiles(data.files);
-      setFiles(next); setState("Файлы");
-      setIndex(n=>n<next.length?n:0);
-      if(!next.length)setExpanded(false);
-    }).catch(()=>{if(!controller.signal.aborted){setState("К файлам");setFiles([]);setExpanded(false);}});
+      const next=previewFiles(data.files,orderId);
+      setFiles(next); setState(data.files.some(f=>f.source==="1c")?"Нет превью 1С":"Нет вложений 1С");
+      setIndex(0);
+      if(!next.length){setExpanded(false);setLarge(false);}
+    }).catch(()=>{if(!controller.signal.aborted){setState("Ошибка загрузки");setFiles([]);setExpanded(false);}});
     return ()=>controller.abort();
   },[active,orderId,revision]);
   const file=files[index];
@@ -89,15 +91,15 @@ export function OrderGallery({orderId, revision, openFiles}: {orderId:string; re
       onTouchStart={e=>touch.current=e.touches[0].clientX}
       onTouchEnd={e=>{const dx=(touch.current??0)-e.changedTouches[0].clientX;if(Math.abs(dx)>40)step(Math.sign(dx));}}
       onKeyDown={e=>{e.stopPropagation();if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);if(e.key==="Escape")setExpanded(false);}}>
-      <button type="button" className="lt-cover" aria-expanded={expanded} title={file?.name||"Файлы заказа"}
-        aria-label={file?"Просмотр: "+file.name:"Файлы заказа"} onClick={()=>file?setExpanded(!expanded):openFiles()}>
+      <button type="button" className="lt-cover" aria-expanded={expanded} title={file ? "1С · "+file.name : state+" · Все файлы заказа"}
+        aria-label={file?"Просмотр 1С: "+file.name:state+" · Все файлы заказа"} onClick={()=>file?setExpanded(!expanded):openFiles()}>
         {file && active?<Picture key={file.url} file={file} width={320}/>:<><Paperclip size={16}/>{state}</>}
       </button>
       {arrows&&<div className="lt-arrows">{arrows}</div>}
     </div>
     {expanded&&file&&<div className="lt-expanded" onClick={e=>e.stopPropagation()} onKeyDown={e=>{e.stopPropagation();if(e.key==="Escape"&&!large)setExpanded(false);}}>
       <Picture key={file.url} file={file} width={1500}/>
-      <div><b>{file.name}</b>
+      <div><small>1С · Вложение заказа</small><b>{file.name}</b>
         {arrows&&<div className="lt-arrows">{arrows}</div>}
         <button onClick={()=>{setLarge(true);dialog.current?.showModal();}}><Maximize2 size={16}/> На весь экран</button>
         <a href={file.url} target="_blank" rel="noopener noreferrer">Открыть оригинал</a>
