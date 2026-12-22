@@ -118,6 +118,15 @@ export default function glass() {
     Once(root) {
       const file = root.source?.input?.file ?? "";
       if (file.includes("node_modules")) return; // сторонние стили (граф маршрутов) не трогаем
+      // Общая шкала текста для прежних экранов. Не меняем геометрию графа, счётчики и иконки.
+      if (file.endsWith("interface.css")) return;
+      if (!file.endsWith("gallery.css") && !file.endsWith("route-graph.css")) {
+        root.walkDecls("font-size", decl => {
+          if (!/^1[0-5]px$/.test(decl.value) || /badge|avatar|counter|svg|icon|logo|unread/.test(decl.parent.selector ?? "")) return;
+          const size = parseInt(decl.value,10);
+          decl.value = size <= 12 ? "var(--lt-caption)" : size <= 14 ? "var(--lt-label)" : "var(--lt-body)";
+        });
+      }
       const overrides = file.endsWith("glass-overrides.css");
       const made = new WeakSet();
       root.walkRules((rule) => {

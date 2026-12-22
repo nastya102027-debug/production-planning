@@ -1,0 +1,135 @@
+/* Общая типографика, навигация и поверхности всех разделов. */
+:root{
+  --lt-caption:clamp(14px,.95vw,16px);
+  --lt-label:clamp(16px,1.04vw,18px);
+  --lt-body:clamp(17px,1.16vw,20px);
+  --lt-title:clamp(32px,3vw,52px);
+  --lt-text-ui:#f7f5f2;--lt-muted:#c6cacf;--lt-paper:#1c2126;--lt-base:#14181b;
+  --lt-line-ui:#3e464e;--lt-head:#292f35;--lt-focus:#dfbb76;
+}
+:root[data-theme=light]{
+  --lt-text-ui:#1d1b20;--lt-muted:#59575d;--lt-paper:#fffefe;--lt-base:#fbf9f8;
+  --lt-line-ui:#dedbdc;--lt-head:#eeebeb;--lt-focus:#135854;
+}
+:root body,:root :is(.shell,.login,button,input,textarea,select,dialog){
+  font-family:"Inter Variable","Segoe UI",sans-serif!important;
+  font-optical-sizing:auto;font-variant-numeric:tabular-nums;
+}
+:root body,.shell{font-size:var(--lt-body);color:var(--lt-text-ui)}
+:root[data-theme=light] body,:root[data-theme=light] body:before{background:var(--lt-base)!important}
+:root .shell .content{color:var(--lt-text-ui)}
+:root .shell :is(button,input,select,textarea):focus-visible,
+:root .lt-top summary:focus-visible{outline:2px solid var(--lt-focus);outline-offset:3px}
+:root .shell .content :is(h2,h3,h4),:root .shell [role=dialog] h2{
+  letter-spacing:-.028em;line-height:1.16;font-weight:720
+}
+:root .shell .content>:is(.page-actions,.dashboard-head,.planning-heading,.board-heading) h2,
+:root .shell .content>h2{
+  color:var(--lt-text-ui)!important;font-size:var(--lt-title)!important;letter-spacing:-.042em;
+  font-weight:760;line-height:1.12;margin:0;overflow-wrap:anywhere
+}
+:root .shell .content>:is(.page-actions,.dashboard-head,.planning-heading,.board-heading){
+  flex-wrap:wrap;row-gap:14px;margin-bottom:20px
+}
+:root .shell .content>:is(.page-actions,.dashboard-head,.planning-heading,.board-heading) :is(.kicker,div>p:first-child:has(+h2)){display:none}
+:root .shell .content :is(.page-actions,.planning-heading,.board-heading,.dashboard-head)>div{min-width:0}
+:root .shell .content :is(.primary,.secondary,.order-search,.order-filters,.analytics-filters,select,input:not([type=checkbox],[type=radio]),textarea),
+:root .shell [role=dialog] :is(input,textarea,select,button){border-radius:10px!important}
+:root .shell .content :is(.primary,.secondary,.order-filters label,.analytics-filters label,.lt-switch button),
+:root .shell [role=dialog] :is(label,input,select,textarea,button){font-size:var(--lt-label)!important;line-height:1.35}
+:root .shell .content :is(.primary,.secondary){font-weight:560!important;letter-spacing:-.012em}
+:root .shell .content .primary:not(:disabled),:root .login form button{
+  background:linear-gradient(145deg,#bd9953,#89601e)!important;color:white!important;
+  border-color:#a88138!important;box-shadow:none!important;border-radius:10px!important
+}
+:root .shell .content .primary:not(:disabled):hover{filter:brightness(.93)}
+:root .shell :is(.dashboard-section,.dashboard-metric,.procurement-card,.settings-section,.chat-pane,.chat-sidebar,.analytics-table,.panel,.operations-summary>*){border-radius:14px!important;border-color:var(--lt-line-ui)!important}
+:root .shell .content :is(th,.metric-label,.order-deadline,.chat-author){font-size:var(--lt-label)!important;letter-spacing:0;text-transform:none}
+:root .shell .content :is(td,.chat-bubble,.procurement-card>div>b){font-size:var(--lt-body)!important}
+:root .shell .orders-page .order-row>span>b{font-weight:660!important;letter-spacing:-.026em}
+:root .shell .orders-page .order-row small{color:var(--lt-muted)!important;font-weight:440}
+:root .shell .orders-page .order-row :is(.status,.site-launch-status){font-size:var(--lt-label)!important;font-weight:520!important;border-radius:8px!important}
+:root[data-theme=light] .shell .orders-page .order-row .status.in_production{background:#d7f0df!important;color:#163f2e!important}
+:root[data-theme=light] .shell .orders-page .site-launch-status.not-launched{background:#ffebc7!important;color:#663e11!important;border-color:transparent!important}
+:root .shell .orders-page .lt-switch button[aria-pressed=true]{background:#084743!important;color:white!important}
+.lt-top{display:none}
+@media(min-width:1001px){
+  :root .shell.planner-shell>aside,:root .planner-shell>main>header .mobile-title-row,
+  :root .planner-shell>main>header .header-tools>.avatar+div{display:none!important}
+  :root .shell.planner-shell>main>header{
+    display:flex!important;position:relative;z-index:16;align-items:center;
+    padding:0 2%;height:72px;gap:14px;background:var(--lt-paper)!important;
+    color:var(--lt-text-ui);border-bottom:1px solid var(--lt-line-ui)!important;box-shadow:none!important
+  }
+  .lt-top,.lt-brand,.shell .lt-top nav{display:flex;align-items:center}
+  .lt-top{gap:clamp(12px,2.4vw,48px)}
+  .lt-brand{font-size:clamp(17px,1.45vw,26px);font-weight:680;letter-spacing:.13em;gap:9px}
+  .lt-brand:before{content:"";width:40px;height:53px;background:url("./assets/latuning-logo.png") center/contain no-repeat}
+  :root .shell .lt-top nav{display:flex;gap:clamp(2px,.55vw,14px);overflow:visible}
+  :root .shell .lt-top nav :is(button,summary){
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:11px clamp(8px,1.08vw,22px);
+    border-radius:11px!important;cursor:pointer;background:transparent!important;color:var(--lt-text-ui)!important;
+    border:none!important;font-size:clamp(16px,1.2vw,21px)!important;font-weight:490;letter-spacing:-.02em;
+    box-shadow:none!important;line-height:1.25;white-space:nowrap;margin:0;width:auto
+  }
+  .lt-top nav>button svg,.lt-top summary::-webkit-details-marker{display:none}
+  :root .shell .lt-top nav :is(button,summary):hover{background:var(--lt-head)!important}
+  :root .shell .lt-top nav :is(button,summary).active{
+    color:white!important;background:linear-gradient(#073b3e,#0c5251)!important;font-weight:620
+  }
+  .lt-top details{position:relative}
+  .lt-popover{position:absolute;top:calc(100% + 8px);right:0;display:grid;min-width:240px;padding:9px;background:var(--lt-paper);border:1px solid var(--lt-line-ui);box-shadow:0 12px 32px #0002;border-radius:14px;z-index:40}
+  .lt-popover small{padding:10px;color:var(--lt-muted);font-size:var(--lt-caption)}
+  :root .shell .lt-top nav .lt-popover button{justify-content:flex-start;font-size:var(--lt-label)!important}
+  :root .planner-shell>main>header .header-tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .planner-shell .header-tools .global-search{width:clamp(100px,10vw,190px)!important;border-radius:10px}
+  :root .planner-shell>main>.content{padding:26px 2%;margin:0 auto;max-width:2100px}
+  :root .planner-shell .orders-page .order-row:not(.heading){
+    background:transparent!important;border-width:0 0 1px!important;border-color:var(--lt-line-ui)!important;
+    border-radius:0!important;margin:0;padding:12px;transform:none!important
+  }
+  :root .planner-shell .orders-page .order-row:not(.heading):hover,
+  :root .planner-shell .orders-page .order-row:has(.lt-expanded){background:var(--lt-head)!important}
+  :root[data-theme=light] .planner-shell .orders-page .order-row:has(.lt-expanded){background:#e2ebef!important}
+  :root .planner-shell .orders-page .order-row.heading{background:var(--lt-head)!important;border-radius:10px!important;margin:0}
+  .planner-shell .lt-list .lt-ready small{display:none}
+  :root .planner-shell .orders-page .lt-toolbar{margin:0 0 20px}
+  :root .planner-shell .orders-page .lt-switch button{font-size:var(--lt-body)!important;padding:9px 22px}
+  :root .planner-shell .orders-page .lt-list .order-row.heading>span{font-size:var(--lt-body)!important;font-weight:630}
+  :root .planner-shell .orders-page .order-table.lt-board .order-row{border:1px solid var(--lt-line-ui)!important;background:var(--lt-paper)!important;margin:8px 0;border-radius:12px!important}
+}
+@media(min-width:1001px) and (max-width:1260px){
+  .lt-top{gap:10px}.lt-brand{font-size:15px;letter-spacing:.05em}
+  :root .shell .lt-top nav :is(button,summary){padding:10px 7px;font-size:15px!important}
+  .planner-shell .header-tools .global-search{width:82px!important}
+  :root .planner-shell>main>header .header-tools{gap:4px}
+}
+@media(max-width:700px){
+  :root{--lt-title:28px;--lt-body:16px;--lt-label:15px;--lt-caption:14px}
+  :root .shell .content :is(input,textarea,select){font-size:16px!important}
+  :root .shell .content :is(.page-actions,.planning-heading,.board-heading,.dashboard-head){gap:10px}
+}
+:root .shell .procurement-add :is(label,input,select),
+:root .shell .procurement-card>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+:root .shell .procurement-add :is(input,select){width:100%}
+:root .shell :is(.procurement-add,.analytics-filters) label{font-size:var(--lt-label);font-weight:550}
+:root .shell .analytics-metrics,
+:root .shell .analytics-filters{gap:14px;margin:18px 0}
+:root .shell .content :is(.analytics-metrics article,.procurement-add,.procurement-list>.table-empty,.chat-pane,.chat-sidebar){border-radius:14px!important}
+:root .shell .content .analytics-metrics article{font-size:var(--lt-label)}
+:root .shell .content .analytics-metrics strong{font-size:clamp(21px,1.5vw,26px);font-weight:660}
+:root .shell .content .dashboard-metric .metric-label{font-size:var(--lt-label)!important;line-height:1.35}
+:root .shell .content .order-search input{min-width:0!important;width:100%}
+@media(min-width:1200px){
+  :root .shell .orders-page>.page-actions:first-child{gap:2.5vw}
+  :root .shell .orders-page>.page-actions:first-child>div:last-child{flex:1;gap:14px}
+  :root .shell .orders-page .order-search{flex:1;min-width:230px;min-height:50px}
+  :root .shell .orders-page>.page-actions:first-child :is(button,input,a){font-size:var(--lt-body)!important;min-height:48px}
+  :root .shell .orders-page .order-search input{font-weight:430}
+}
+@media(max-width:700px){
+  :root .shell .orders-page>.page-actions:first-child>div:last-child{grid-column:1/-1;min-width:0}
+  :root .shell .procurement-add,.shell .procurement-card{grid-template-columns:minmax(0,1fr)}
+  :root .shell .content .analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root .shell .analytics-metrics article{padding:10px;overflow-wrap:anywhere}
+}
