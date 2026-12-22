@@ -13,3 +13,36 @@
 @media(max-width:1000px){.graph-builder{width:96vw;height:92vh}.graph-workspace{grid-template-columns:145px minmax(260px,1fr) 210px}.graph-toolbar{flex-wrap:wrap}}
 .graph-edge-tools{position:absolute;top:40px;right:12px;z-index:5;display:flex;align-items:center;gap:8px;padding:8px;background:white;border:1px solid #e4b6b0;border-radius:8px;box-shadow:0 3px 12px #293b3220;font-size:11px;max-width:calc(100% - 24px)}.graph-edge-tools span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.graph-edge-tools button{color:#a0322e;white-space:nowrap}.graph-builder .react-flow__edge-interaction{cursor:pointer}
 .graph-stage{position:relative}.graph-stage>strong{padding-right:16px}.graph-builder .graph-card-delete{position:absolute;right:5px;top:5px;width:20px;height:20px;padding:0;border:0;background:transparent;color:#a34c45;font-size:17px;line-height:20px;border-radius:4px}.graph-builder .graph-card-delete:hover{background:#fae7e3;color:#832a24}.graph-material-list{margin:0;padding-left:18px;max-height:48px;overflow:auto;flex-shrink:0;scrollbar-width:thin;line-height:15px}.graph-material-list li{padding-left:1px;overflow-wrap:anywhere}.graph-material-fields{display:grid;gap:8px}.graph-material-field{display:grid;grid-template-columns:minmax(0,1fr) 25px;gap:5px;align-items:end}.graph-material-field button{padding:5px;height:30px;color:#a34c45}
+
+.modal-backdrop.route-backdrop{padding:0!important;z-index:500!important}
+.route-backdrop .graph-builder{width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;font-size:16px}
+.graph-builder .graph-workspace{grid-template-columns:clamp(210px,17vw,270px) minmax(0,1fr) clamp(350px,27vw,455px);overflow:auto}
+.graph-builder .graph-workspace.wide-canvas{grid-template-columns:1fr}
+.wide-canvas :is(.graph-palette,.graph-inspector){display:none}
+.graph-builder :is(.graph-inspector,.graph-palette){padding:16px;gap:12px;min-width:0}
+.graph-builder :is(.graph-inspector,.graph-palette)>*{flex:none;min-width:0;overflow-wrap:anywhere}
+.graph-builder .graph-palette button{height:auto;min-height:44px;white-space:normal}
+.route-backdrop .graph-builder :is(label,button,input,textarea,select,p,.graph-help,.graph-palette b){font-size:15px!important;line-height:1.35}
+.graph-builder .graph-inspector :is(h3,h4){font-size:18px;margin:2px 0}
+.route-backdrop .graph-builder h2{font-size:20px;overflow-wrap:anywhere;max-height:3em;overflow:auto}
+.graph-builder .graph-inspector label{min-width:0;grid-template-columns:minmax(0,1fr)}
+.graph-builder .stage-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.graph-builder label.stage-sample{display:flex;align-items:center;gap:10px;font-weight:600}
+.graph-builder .stage-sample input[type=checkbox]{width:19px;height:19px;min-height:0;margin:0}
+.graph-builder .graph-inspector textarea{resize:vertical;min-height:56px}
+.graph-builder .graph-stage{width:264px;height:210px;padding:14px}
+.graph-builder .stage-body{overflow:auto;scrollbar-width:thin;display:grid;gap:6px;align-content:start;grid-template-columns:minmax(0,1fr);line-height:1.35}
+.graph-builder .stage-body :is(b,span,strong,li,ol){overflow:visible;max-height:none;white-space:normal;overflow-wrap:anywhere;font-size:15px!important;line-height:1.35}
+.graph-builder .stage-body strong{font-size:18px!important;padding-right:20px}
+.graph-builder .graph-help{max-width:95%;pointer-events:none}
+@media(max-width:980px){
+.graph-builder .graph-workspace{grid-template-columns:1fr;grid-template-rows:auto 52dvh auto;display:grid}
+.graph-builder .graph-workspace.wide-canvas{grid-template-rows:1fr}
+.graph-builder .graph-palette{flex-direction:row;overflow-x:auto;align-items:center}
+.graph-builder .graph-palette :is(button,input){width:170px}
+.graph-builder .graph-palette b,.graph-builder footer span,.graph-builder .graph-help{display:none}
+.graph-builder :is(.graph-toolbar,footer){flex-wrap:wrap;padding:6px;gap:5px}
+.graph-builder .graph-toolbar label{flex:1 0 100%}
+.graph-builder .graph-inspector{overflow:visible}
+.graph-builder .react-flow__minimap{display:none}
+}

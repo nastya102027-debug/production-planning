@@ -1,0 +1,16 @@
+import {expect,it} from 'vitest';
+import {product,encode,decode,blank} from './route-product';
+it('splits a profile and respects workshop codes',()=>{
+  expect(product('Профиль П-образный 3000x10х16×10x1 ЛПСР')).toMatchObject({title:'Профиль - П образный',dimensions:'3000х10х16х10х1',material:'Латунь',patina:'Средняя'});
+  expect(product('ручка лпсв').patina).toBe('Средняя');
+  expect(product('ручка ЛПТ').patina).toBe('Тёмная');
+  expect(product('Ящик 3000 до 30 шт по 30 мм').dimensions).toBe('');
+  expect(product('Лист Нержа 304 Коста')).toMatchObject({title:'Лист',material:'Нержа 304',grinding:'Коста'});
+});
+it('round trips edits, unchecked sample location and legacy notes',()=>{
+  for(const sample of [true,false]){
+    const data={...blank,dimensions:'3х4',grinding:'ШЛПС',sample,location:'У мастера',comment:'Сверить\nкромки'};
+    expect(decode(encode(data))).toEqual(data);
+  }
+  expect(decode('Текст [Параметры этапа]\nдругое').comment).toBe('Текст [Параметры этапа]\nдругое');
+});
