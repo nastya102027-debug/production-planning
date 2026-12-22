@@ -57,7 +57,7 @@
   :root .shell.planner-shell>aside,:root .planner-shell>main>header .mobile-title-row,
   :root .planner-shell>main>header .header-tools>.avatar+div{display:none!important}
   :root .shell.planner-shell>main>header{
-    display:flex!important;position:relative;z-index:16;align-items:center;
+    display:flex!important;position:sticky;top:0;z-index:16;align-items:center;
     padding:0 2%;height:72px;gap:14px;background:var(--lt-paper)!important;
     color:var(--lt-text-ui);border-bottom:1px solid var(--lt-line-ui)!important;box-shadow:none!important
   }
