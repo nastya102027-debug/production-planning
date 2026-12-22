@@ -96,6 +96,21 @@ export function PlanningScreen({onOpenCenter}:{onOpenCenter:(id:string)=>void;on
   const [loading,setLoading]=useState(true);
   const [submitting,setSubmitting]=useState(false);
   const [error,setError]=useState("");
+  const [exportError,setExportError]=useState("");
+  const [exporting,setExporting]=useState(false);
+  async function downloadPlan(mode:"planner"|"workshops"){
+    setExporting(true);setExportError("");
+    try{
+      const response=await fetch("/api/planning/workshop.xlsx?mode="+mode,{credentials:"include",cache:"no-store"});
+      if(!response.ok)throw new Error((await response.json()).message||"Ошибка экспорта");
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(await response.blob());
+      link.download=(mode==="planner"?"План производства":"План по участкам")+" "+new Date().toLocaleDateString("ru-RU",{timeZone:"Europe/Moscow"})+".xlsx";
+      document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    }catch(error){setExportError(error instanceof Error?error.message:"Ошибка экспорта");}
+    finally{setExporting(false);}
+  }
   const [success,setSuccess]=useState("");
   const [operationLabels,setOperationLabels]=useState(defaultOperationLabels);
 
@@ -183,6 +198,12 @@ export function PlanningScreen({onOpenCenter}:{onOpenCenter:(id:string)=>void;on
   return <div className="content planning-page">
     <section className="planning-kpis"><article><Layers3/><div><strong>{availableOrders}</strong><span>доступных заказов на странице</span></div></article><article><Boxes/><div><strong>{launches.length}</strong><span>запусков на странице</span></div></article><article><Play/><div><strong>{queued}</strong><span>задач к запуску</span></div></article><article className={stopped?"alert":""}><Factory/><div><strong>{centersWithTasks}</strong><span>участков загружено</span></div></article></section>
     <div className="planning-heading"><div><p>ПЛАНИРОВАНИЕ</p><h2>Сформировать производственный запуск</h2></div><div className="planning-steps"><span className="active">1 Заказ</span><span>2 Позиции</span><span>3 Маршрут</span><span>4 Запуск</span></div></div>
+    <div className="workshop-export">
+      <div><b>План для печати</b><span>{exporting?"Готовим Excel…":"Все незавершённые этапы по всем запускам"}</span></div>
+      <button disabled={exporting} onClick={()=>void downloadPlan("workshops")}>Excel для цехов · без цен</button>
+      <button disabled={exporting} onClick={()=>void downloadPlan("planner")}>Excel планера · с суммами</button>
+      {exportError&&<span role="alert" className="planning-error">{exportError}</span>}
+    </div>
     <section className="planning-workspace">
       <aside className="planning-orders"><input aria-label="Поиск заказов для планирования" placeholder="Заказ или позиция" value={search} onChange={event=>{setSearch(event.target.value);setOrderPage(1);}}/><header><b>Заказы</b><span>{orderTotal}</span></header><small className="queue-note">Сначала без запуска · от старых к новым</small><div>{orders.map(order=>{
         const remaining=order.items.reduce((sum,item)=>sum+Math.max(0,item.quantity-(launchedByItem[item.id]||0)),0);

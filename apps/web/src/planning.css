@@ -254,3 +254,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .planning-page .launch-dates{align-items:start}
 .planning-page .launch-dates label{align-content:start}
+
+.planning-page .workshop-export{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 0;margin-bottom:12px;border-block:1px solid var(--lt-line-ui)}
+.workshop-export>div{display:grid;gap:4px;margin-right:auto}
+.workshop-export span{font-size:15px;color:var(--lt-muted)}
+.workshop-export button{min-height:42px;padding:9px 15px;white-space:normal;overflow-wrap:anywhere;max-width:100%;font-size:16px}
+@media(max-width:620px){.workshop-export button{width:100%}}
