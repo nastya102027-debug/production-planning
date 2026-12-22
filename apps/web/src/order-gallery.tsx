@@ -91,7 +91,7 @@ export function OrderGallery({orderId, revision, openFiles}: {orderId:string; re
       onTouchStart={e=>touch.current=e.touches[0].clientX}
       onTouchEnd={e=>{const dx=(touch.current??0)-e.changedTouches[0].clientX;if(Math.abs(dx)>40)step(Math.sign(dx));}}
       onKeyDown={e=>{e.stopPropagation();if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);if(e.key==="Escape")setExpanded(false);}}>
-      <button type="button" className="lt-cover" aria-expanded={expanded} title={file ? "1С · "+file.name : state+" · Все файлы заказа"}
+      <button type="button" className="lt-cover" data-empty={state==="Нет вложений 1С" && !file} aria-expanded={expanded} title={file ? "1С · "+file.name : state+" · Все файлы заказа"}
         aria-label={file?"Просмотр 1С: "+file.name:state+" · Все файлы заказа"} onClick={()=>file?setExpanded(!expanded):openFiles()}>
         {file && active?<Picture key={file.url} file={file} width={320}/>:<><Paperclip size={16}/>{state}</>}
       </button>
