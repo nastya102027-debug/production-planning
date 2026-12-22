@@ -16,9 +16,9 @@
 
 .modal-backdrop.route-backdrop{padding:0!important;z-index:500!important}
 .route-backdrop .graph-builder{width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;font-size:16px}
-.graph-builder .graph-workspace{grid-template-columns:clamp(210px,17vw,270px) minmax(0,1fr) clamp(350px,27vw,455px);overflow:auto}
+.graph-builder .graph-workspace{grid-template-columns:minmax(0,1fr) clamp(350px,27vw,455px);overflow:auto}
 .graph-builder .graph-workspace.wide-canvas{grid-template-columns:1fr}
-.wide-canvas :is(.graph-palette,.graph-inspector){display:none}
+.wide-canvas .graph-inspector{display:none}
 .graph-builder :is(.graph-inspector,.graph-palette){padding:16px;gap:12px;min-width:0}
 .graph-builder :is(.graph-inspector,.graph-palette)>*{flex:none;min-width:0;overflow-wrap:anywhere}
 .graph-builder .graph-palette button{height:auto;min-height:44px;white-space:normal}
@@ -36,7 +36,7 @@
 .graph-builder .stage-body strong{font-size:18px!important;padding-right:20px}
 .graph-builder .graph-help{max-width:95%;pointer-events:none}
 @media(max-width:980px){
-.graph-builder .graph-workspace{grid-template-columns:1fr;grid-template-rows:auto 52dvh auto;display:grid}
+.graph-builder .graph-workspace{grid-template-columns:1fr;grid-template-rows:52dvh auto;display:grid}
 .graph-builder .graph-workspace.wide-canvas{grid-template-rows:1fr}
 .graph-builder .graph-palette{flex-direction:row;overflow-x:auto;align-items:center}
 .graph-builder .graph-palette :is(button,input){width:170px}
@@ -45,4 +45,22 @@
 .graph-builder .graph-toolbar label{flex:1 0 100%}
 .graph-builder .graph-inspector{overflow:visible}
 .graph-builder .react-flow__minimap{display:none}
+}
+
+
+.graph-builder>aside.graph-palette{
+  display:flex;flex-flow:row wrap;align-items:center;gap:6px 8px;padding:10px 16px;
+  flex:0 0 auto;max-height:30dvh;overflow:auto;border-right:0;border-bottom:1px solid var(--lt-line-ui)
+}
+.graph-builder>aside.graph-palette b{margin-right:4px}
+.graph-builder>aside.graph-palette input{width:172px;max-width:100%;min-height:36px}
+.graph-builder>aside.graph-palette button{
+  display:inline-flex;align-items:center;gap:5px;width:auto;max-width:100%;min-height:36px;
+  height:auto;padding:6px 10px;box-sizing:border-box
+}
+.graph-builder>aside.graph-palette button>span:nth-child(2){font-size:15px;line-height:1.25;overflow-wrap:anywhere;white-space:normal}
+.graph-builder>aside.graph-palette .palette-grip{display:none}
+@media(max-width:980px){
+  .graph-builder>aside.graph-palette{max-height:23dvh;padding:8px;gap:5px}
+  .graph-builder>aside.graph-palette button{padding:5px 8px}
 }
